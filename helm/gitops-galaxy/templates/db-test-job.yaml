@@ -1,0 +1,35 @@
+{{- if .Values.testJob.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "gitops-galaxy.fullname" . }}-db-test
+  labels:
+    {{- include "gitops-galaxy.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+spec:
+  template:
+    spec:
+      containers:
+      - name: db-test
+        image: {{ .Values.testJob.image }}
+        command: ["/bin/sh", "-c"]
+        args:
+          - "PGPASSWORD=$DB_PASSWORD psql -h $DB_HOST -p $DB_PORT -U $DB_USER -d $DB_NAME -c 'SELECT 1;' && echo 'Database connection successful!'"
+        env:
+          - name: DB_HOST
+            value: {{ .Values.database.host }}
+          - name: DB_PORT
+            value: {{ .Values.database.port | quote }}
+          - name: DB_USER
+            value: {{ .Values.database.user }}
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.database.passwordSecret }}
+                key: {{ .Values.database.passwordKey }}
+          - name: DB_NAME
+            value: {{ .Values.database.databaseName }}
+      restartPolicy: Never
+  backoffLimit: 1
+{{- end }}

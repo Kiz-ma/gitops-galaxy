@@ -1,0 +1,72 @@
+frontend:
+  image:
+    repository: frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicas: 2
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 50
+  service:
+    type: ClusterIP
+    port: 80
+
+backend:
+  image:
+    repository: backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicas: 1
+  resources:
+    requests:
+      cpu: 250m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  service:
+    type: ClusterIP
+    port: 8000
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations: {}
+  hosts:
+    - host: cluster-chronicles.local
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            serviceName: frontend
+            servicePort: 80
+        - path: /api
+          pathType: Prefix
+          backend:
+            serviceName: backend
+            servicePort: 8000
+
+database:
+  enabled: true
+  host: "database-postgresql"
+  port: 5432
+  user: "postgres"
+  passwordSecret: "database-postgresql"
+  passwordKey: "postgres-password"
+  databaseName: "postgres"
+
+externalSecrets:
+  enabled: true
+
+testJob:
+  enabled: true
+  image: "postgres:15-alpine"

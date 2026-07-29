@@ -183,7 +183,8 @@ data:
     }
 kind: ConfigMap
 metadata:
-  name: app-performance-dashboard
+  name: {{ include "gitops-galaxy.fullname" . }}-app-performance-dashboard
   labels:
     grafana_dashboard: "1"
+    {{- include "gitops-galaxy.labels" . | nindent 4 }}
   namespace: monitoring

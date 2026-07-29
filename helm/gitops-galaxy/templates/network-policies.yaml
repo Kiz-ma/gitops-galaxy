@@ -1,8 +1,9 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: default-deny-all
-  namespace: app
+  name: {{ include "gitops-galaxy.fullname" . }}-default-deny-all
+  labels:
+    {{- include "gitops-galaxy.labels" . | nindent 4 }}
 spec:
   podSelector: {}
   policyTypes:
@@ -11,8 +12,9 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-ingress-frontend
-  namespace: app
+  name: {{ include "gitops-galaxy.fullname" . }}-allow-ingress-frontend
+  labels:
+    {{- include "gitops-galaxy.labels" . | nindent 4 }}
 spec:
   podSelector:
     matchLabels:
@@ -28,8 +30,9 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-frontend-to-backend
-  namespace: app
+  name: {{ include "gitops-galaxy.fullname" . }}-allow-frontend-to-backend
+  labels:
+    {{- include "gitops-galaxy.labels" . | nindent 4 }}
 spec:
   podSelector:
     matchLabels:
@@ -41,16 +44,16 @@ spec:
           app: frontend
     ports:
     - protocol: TCP
-      port: 8000
+      port: {{ .Values.backend.service.port }}
   policyTypes:
   - Ingress
 ---
-# We also need to allow ingress controller to reach backend
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-ingress-backend
-  namespace: app
+  name: {{ include "gitops-galaxy.fullname" . }}-allow-ingress-backend
+  labels:
+    {{- include "gitops-galaxy.labels" . | nindent 4 }}
 spec:
   podSelector:
     matchLabels:
@@ -62,15 +65,16 @@ spec:
           kubernetes.io/metadata.name: ingress-nginx
     ports:
     - protocol: TCP
-      port: 8000
+      port: {{ .Values.backend.service.port }}
   policyTypes:
   - Ingress
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-monitoring-to-backend
-  namespace: app
+  name: {{ include "gitops-galaxy.fullname" . }}-allow-monitoring-to-backend
+  labels:
+    {{- include "gitops-galaxy.labels" . | nindent 4 }}
 spec:
   podSelector:
     matchLabels:
@@ -82,6 +86,6 @@ spec:
           kubernetes.io/metadata.name: monitoring
     ports:
     - protocol: TCP
-      port: 8000
+      port: {{ .Values.backend.service.port }}
   policyTypes:
   - Ingress
