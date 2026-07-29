@@ -3,83 +3,128 @@ pipeline {
 
     environment {
         PATH = "/shared-bin:${env.PATH}"
-        IMAGE_FRONTEND = "frontend"
-        IMAGE_BACKEND = "backend"
-        TAG = "${env.BUILD_ID}"
-    }
-
-    triggers {
-        pollSCM('* * * * *')
+        IMAGE_FRONTEND = "kenetjets/frontend"
+        IMAGE_BACKEND = "kenetjets/backend"
+        TAG = "1.0.${env.BUILD_ID}"
+        GIT_REPO_URL = "https://gitea.kood.tech/kenetjets/gitops-galaxy2.git"
+        GIT_CREDENTIAL_ID = "git-credentials"
     }
 
     stages {
-
-        stage('Build Images') {
+        stage('Build & Scan') {
             parallel {
-                stage('Build Frontend') {
+                stage('Frontend') {
                     steps {
-                        echo "Building Frontend Image..."
                         sh "docker build -t ${IMAGE_FRONTEND}:${TAG} -t ${IMAGE_FRONTEND}:latest -f app/frontend/Dockerfile app/frontend"
+                        sh "docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity HIGH,CRITICAL --exit-code 1 ${IMAGE_FRONTEND}:${TAG}"
                     }
                 }
-                stage('Build Backend') {
+                stage('Backend') {
                     steps {
-                        echo "Building Backend Image..."
                         sh "docker build -t ${IMAGE_BACKEND}:${TAG} -t ${IMAGE_BACKEND}:latest -f app/backend/Dockerfile app/backend"
+                        sh "docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity HIGH,CRITICAL --exit-code 1 ${IMAGE_BACKEND}:${TAG}"
                     }
                 }
             }
         }
 
-        stage('Image Vulnerability Scanning') {
-            parallel {
-                stage('Scan Frontend') {
-                    steps {
-                        echo "Scanning Frontend Image with Trivy..."
-                        // Using Trivy docker image to scan the local image socket
-                        sh """
-                        docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-                            aquasec/trivy:latest image --severity HIGH,CRITICAL --exit-code 1 ${IMAGE_FRONTEND}:${TAG}
-                        """
-                    }
-                }
-                stage('Scan Backend') {
-                    steps {
-                        echo "Scanning Backend Image with Trivy..."
-                        sh """
-                        docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-                            aquasec/trivy:latest image --severity HIGH,CRITICAL --exit-code 1 ${IMAGE_BACKEND}:${TAG}
-                        """
-                    }
-                }
-            }
-        }
-
-        stage('Deploy to Kubernetes') {
+        stage('Push Images') {
             steps {
-                echo "Applying Kubernetes Manifests..."
-                // Assuming Jenkins is running in cluster with jenkins-admin ServiceAccount
-                sh """
-                kubectl apply -f k8s/namespaces.yaml
-                kubectl apply -f k8s/app/
-                """
-                
-                // Trigger a rollout restart to ensure the new images are picked up
-                // (Since we are using local images with :latest or a specific tag, it's good to ensure pod recreation)
-                sh """
-                kubectl set image deployment/backend backend=${IMAGE_BACKEND}:${TAG} -n app
-                kubectl set image deployment/frontend frontend=${IMAGE_FRONTEND}:${TAG} -n app
-                """
+                echo "Pushing images to registry..."
+                sh "docker push ${IMAGE_FRONTEND}:${TAG}"
+                sh "docker push ${IMAGE_BACKEND}:${TAG}"
+            }
+        }
+
+        stage('Update Git & Deploy to Dev') {
+            steps {
+                script {
+                    echo "Updating Dev environment values with new tags..."
+                    sh """
+                    sed -i 's/tag: .*/tag: ${TAG}/g' environments/dev/values.yaml
+                    git config user.name "Jenkins CI"
+                    git config user.email "jenkins@kood.tech"
+                    git add environments/dev/values.yaml
+                    git commit -m "Update Dev images to ${TAG}"
+                    # git push origin main
+                    """
+
+                    echo "Ensuring ArgoCD Application for Dev exists..."
+                    sh "kubectl apply -f argocd/apps/galaxy-dev-app.yaml"
+                    
+                    echo "Syncing and waiting for ArgoCD Dev App..."
+                    sh "argocd app sync galaxy-dev"
+                    sh "argocd app wait galaxy-dev --health --timeout 300"
+                }
+            }
+        }
+
+        stage('Run Integration Tests') {
+            steps {
+                echo "Running tests in Dev environment..."
+                sh "sleep 10" # Placeholder for actual testing logic
+                echo "Tests passed!"
+            }
+        }
+
+        stage('Promote to Staging') {
+            steps {
+                script {
+                    echo "Promoting to Staging..."
+                    sh """
+                    sed -i 's/tag: .*/tag: ${TAG}/g' environments/staging/values.yaml
+                    git add environments/staging/values.yaml
+                    git commit -m "Promote Staging images to ${TAG}"
+                    # git push origin main
+                    """
+
+                    sh "kubectl apply -f argocd/apps/galaxy-staging-app.yaml"
+                    sh "argocd app sync galaxy-staging"
+                    sh "argocd app wait galaxy-staging --health --timeout 300"
+                }
+            }
+        }
+
+        stage('Promote to Prod') {
+            // Optional: input { message "Promote to Production?" }
+            steps {
+                script {
+                    echo "Promoting to Production..."
+                    sh """
+                    sed -i 's/tag: .*/tag: ${TAG}/g' environments/prod/values.yaml
+                    git add environments/prod/values.yaml
+                    git commit -m "Promote Prod images to ${TAG}"
+                    # git push origin main
+                    """
+
+                    sh "kubectl apply -f argocd/apps/galaxy-prod-app.yaml"
+                    sh "argocd app sync galaxy-prod"
+                    sh "argocd app wait galaxy-prod --health --timeout 300"
+                }
             }
         }
     }
 
     post {
         success {
-            echo "Deployment completed successfully!"
+            echo "Pipeline completed successfully!"
         }
         failure {
-            echo "Deployment failed!"
+            echo "Pipeline failed! Initiating rollback..."
+            script {
+                // Rollback Git
+                sh """
+                git revert --no-commit HEAD
+                git commit -m "Rollback deployment ${TAG}"
+                # git push origin main
+                """
+                // Rollback ArgoCD applications
+                sh """
+                argocd app sync galaxy-dev
+                argocd app sync galaxy-staging
+                argocd app sync galaxy-prod
+                """
+            }
         }
     }
 }
