@@ -1,0 +1,38 @@
+frontend:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+
+backend:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 250m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+ingress:
+  hosts:
+    - host: staging.cluster-chronicles.local
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            serviceName: frontend
+            servicePort: 80
+        - path: /api
+          pathType: Prefix
+          backend:
+            serviceName: backend
+            servicePort: 8000

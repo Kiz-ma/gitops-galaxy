@@ -1,0 +1,36 @@
+frontend:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+  hpa:
+    enabled: false
+
+backend:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+ingress:
+  hosts:
+    - host: dev.cluster-chronicles.local
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            serviceName: frontend
+            servicePort: 80
+        - path: /api
+          pathType: Prefix
+          backend:
+            serviceName: backend
+            servicePort: 8000
