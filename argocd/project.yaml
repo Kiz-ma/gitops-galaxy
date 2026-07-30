@@ -3,8 +3,8 @@ kind: AppProject
 metadata:
   name: gitops-galaxy
   namespace: argocd
-  description: GitOps Galaxy Environments
 spec:
+  description: "GitOps Galaxy applications project"
   sourceRepos:
     - '*'
   destinations:

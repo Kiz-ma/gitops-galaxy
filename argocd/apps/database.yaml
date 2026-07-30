@@ -13,6 +13,8 @@ spec:
       parameters:
       - name: auth.postgresPassword
         value: "postgres"
+      - name: image.tag
+        value: "latest"
       - name: primary.persistence.enabled
         value: "true"
       - name: primary.persistence.size

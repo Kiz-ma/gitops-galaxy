@@ -11,7 +11,7 @@ metadata:
 spec:
   project: gitops-galaxy
   source:
-    repoURL: https://gitea.kood.tech/kenetjets/gitops-galaxy2.git
+    repoURL: https://gitea.kood.tech/kenetjets/gitops-galaxy.git
     targetRevision: main
     path: helm/gitops-galaxy
     helm:
