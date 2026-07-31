@@ -1,4 +1,4 @@
-# GitOps Galaxy 🌌
+# GitOps Galaxy
 
 Welcome to **GitOps Galaxy**, the modern, industry-leading Kubernetes deployment strategy for our expanding applications. This repository contains the complete infrastructure as code, application source, and CI/CD pipelines needed to run our services robustly, securely, and scalably using GitOps principles.
 
