@@ -17,26 +17,46 @@ GitOps Galaxy leverages standard Cloud-Native tools to simplify Kubernetes opera
 - `kubectl`, `helm`, and `git` installed locally
 - Docker (for building local images)
 
-### 1. Initialize ArgoCD
-Run the setup script to install ArgoCD and the Image Updater:
+### 1. Start Minikube & Enable Addons
+Because we are running multiple databases, Vault, and three application environments, Minikube needs sufficient resources to prevent timeout errors.
+```bash
+minikube start --cpus=8 --memory=16384
+minikube addons enable ingress
+```
+
+### 2. Push Code to Git
+ArgoCD reads directly from the Git repository, not your local files. Ensure your repository is up to date:
+```bash
+git add .
+git commit -m "Initialize GitOps Galaxy"
+git push origin main
+```
+
+### 3. Initialize ArgoCD & Provide Git Access
+Run the setup script to install ArgoCD:
 ```bash
 ./argocd/install.sh
 ```
+Next, give ArgoCD the credentials to read your Gitea repository (Replace `YOUR_USERNAME` and `YOUR_TOKEN`):
+```bash
+kubectl create secret generic gitea-repo-creds -n argocd --from-literal=url=https://gitea.kood.tech/kenetjets/gitops-galaxy.git --from-literal=username=YOUR_USERNAME --from-literal=password=YOUR_TOKEN --from-literal=project=gitops-galaxy --from-literal=type=git
+kubectl label secret gitea-repo-creds -n argocd argocd.argoproj.io/secret-type=repository
+```
 
-### 2. Deploy Vault & External Secrets
+### 4. Deploy Vault & External Secrets
 Run the setup script to install HashiCorp Vault and the External Secrets Operator. This will also inject the dummy database password into Vault:
 ```bash
 ./vault/setup-vault.sh
 ```
 
-### 3. Deploy the Database
+### 5. Deploy the Database
 Apply the ArgoCD App to deploy PostgreSQL using the Bitnami Helm chart:
 ```bash
 kubectl apply -f argocd/apps/database.yaml
 ```
 
-### 4. Deploy the Application Environments
-Apply the ArgoCD AppProject and Applications for Dev, Staging, and Production:
+### 6. Deploy the Application Environments
+Apply the ArgoCD AppProject and Applications for Dev, Staging, and Production. ArgoCD will instantly detect them and begin pulling the Helm charts from Git!
 ```bash
 kubectl apply -f argocd/project.yaml
 kubectl apply -f argocd/apps/galaxy-dev-app.yaml
