@@ -57,7 +57,7 @@ ingress:
 
 database:
   enabled: true
-  host: "database-postgresql"
+  host: "database-postgresql.database.svc.cluster.local"
   port: 5432
   user: "postgres"
   passwordSecret: "database-postgresql"
