@@ -18,7 +18,7 @@ GitOps Galaxy leverages standard Cloud-Native tools to simplify Kubernetes opera
 - Docker (for building local images)
 
 ### 1. Start Minikube & Enable Addons
-Because we are running multiple databases, Vault, and three application environments, Minikube needs sufficient resources to prevent timeout errors.
+Because we are running multiple databases, Vault, and three application environments, Minikube needs sufficient resources to prevent timeout errors
 ```bash
 minikube start --cpus=8 --memory=16384
 minikube addons enable ingress
