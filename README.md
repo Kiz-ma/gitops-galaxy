@@ -78,4 +78,4 @@ Our `Jenkinsfile` orchestrates the complete lifecycle:
 5. **Rollback**: If the pipeline fails at any stage, a `git revert` is performed and ArgoCD apps are synced to restore the previous state.
 
 ### Image Updater
-If you prefer not to have Jenkins commit the image tags directly, you can push a semver image tag to the registry. The **ArgoCD Image Updater** (configured via annotations on the ArgoCD Apps) will automatically detect the new image and perform a Git write-back to update the repository.
+If you prefer not to have Jenkins commit the image tags directly, you can push a semver image tag to the registry. The **ArgoCD Image Updater** (configured via annotations on the ArgoCD Apps) will automatically detect the new image and perform a Git write-back to update the repository
