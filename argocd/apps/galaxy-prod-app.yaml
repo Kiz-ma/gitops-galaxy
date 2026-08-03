@@ -4,9 +4,9 @@ metadata:
   name: galaxy-prod
   namespace: argocd
   annotations:
-    argocd-image-updater.argoproj.io/image-list: frontend=frontend, backend=backend
-    argocd-image-updater.argoproj.io/frontend.update-strategy: patch
-    argocd-image-updater.argoproj.io/backend.update-strategy: patch
+    argocd-image-updater.argoproj.io/image-list: mydb=postgres
+    argocd-image-updater.argoproj.io/mydb.update-strategy: semver
+    argocd-image-updater.argoproj.io/mydb.allow-tags: regexp:^15-alpine$
     argocd-image-updater.argoproj.io/write-back-method: git
 spec:
   project: gitops-galaxy
