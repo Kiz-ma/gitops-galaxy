@@ -13,7 +13,7 @@ frontend:
 backend:
   replicas: 1
   image:
-    tag: "MY_NAME_IS_JEFF"
+    tag: "reviewer-test-v2"
   resources:
     requests:
       cpu: 100m
