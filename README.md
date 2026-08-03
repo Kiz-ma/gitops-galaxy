@@ -14,8 +14,10 @@ GitOps Galaxy leverages standard Cloud-Native tools to simplify Kubernetes opera
 
 ### Prerequisites
 - A running Kubernetes cluster (e.g., Minikube)
-- `kubectl`, `helm`, and `git` installed locally
+- `kubectl`, `helm`, `git`, and the **ArgoCD CLI** (`argocd`) installed locally
 - Docker (for building local images)
+
+*Note: On Windows, you can install the ArgoCD CLI via `winget install -e --id argoproj.argocd`*
 
 ### 1. Start Minikube & Enable Addons
 Because we are running multiple databases, Vault, and three application environments, Minikube needs sufficient resources to prevent timeout errors
