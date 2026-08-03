@@ -12,13 +12,18 @@ frontend:
 
 backend:
   replicas: 1
+  image:
+    tag: "reviewer-test-v2"
   resources:
     requests:
       cpu: 100m
       memory: 64Mi
     limits:
       cpu: 200m
-      memory: 128Mi
+      memory: 256Mi
+  env:
+    - name: REVIEWER_TEST
+      value: "ValuesOverridden"
 
 ingress:
   hosts:

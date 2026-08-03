@@ -54,3 +54,6 @@ spec:
                   key: {{ .Values.database.passwordKey }}
             - name: DB_NAME
               value: {{ .Values.database.databaseName }}
+            {{- if .Values.backend.env }}
+            {{- toYaml .Values.backend.env | nindent 12 }}
+            {{- end }}
