@@ -104,6 +104,37 @@ kubectl apply -f argocd/apps/galaxy-staging-app.yaml
 kubectl apply -f argocd/apps/galaxy-prod-app.yaml
 ```
 
+### 8. Accessing the Services (Port-Forwarding)
+To access the internal UI dashboards for the infrastructure tools, use `kubectl port-forward` in a separate terminal window:
+
+**ArgoCD UI:**
+```bash
+kubectl port-forward svc/argocd-server -n argocd 8080:443
+# Access at: https://localhost:8080
+# Default Username: admin
+# Get Password: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+```
+
+**Grafana Dashboard:**
+```bash
+kubectl port-forward svc/prometheus-grafana -n monitoring 3000:80
+# Access at: http://localhost:3000
+# Default Username: admin
+# Default Password: prom-operator
+```
+
+**Prometheus UI:**
+```bash
+kubectl port-forward svc/prometheus-kube-prometheus-prometheus -n monitoring 9090:9090
+# Access at: http://localhost:9090
+```
+
+**HashiCorp Vault UI:**
+```bash
+kubectl port-forward svc/vault -n vault 8200:8200
+# Access at: http://localhost:8200
+```
+
 ## Usage Guide
 
 ### Continuous Deployment
