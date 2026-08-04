@@ -120,7 +120,7 @@ kubectl port-forward svc/argocd-server -n argocd 8080:443
 kubectl port-forward svc/prometheus-grafana -n monitoring 3000:80
 # Access at: http://localhost:3000
 # Default Username: admin
-# Default Password: prom-operator
+# Get Password: kubectl get secret --namespace monitoring prometheus-grafana -o jsonpath="{.data.admin-password}" | base64 -d
 ```
 
 **Prometheus UI:**
