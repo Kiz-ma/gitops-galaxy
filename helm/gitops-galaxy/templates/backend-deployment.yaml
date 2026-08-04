@@ -57,3 +57,11 @@ spec:
             {{- if .Values.backend.env }}
             {{- toYaml .Values.backend.env | nindent 12 }}
             {{- end }}
+          volumeMounts:
+            - mountPath: /app/main.py
+              name: backend-main-py
+              subPath: main.py
+      volumes:
+        - name: backend-main-py
+          configMap:
+            name: {{ include "gitops-galaxy.fullname" . }}-backend-main

@@ -20,45 +20,83 @@ GitOps Galaxy leverages standard Cloud-Native tools to simplify Kubernetes opera
 *Note: On Windows, you can install the ArgoCD CLI via `winget install -e --id argoproj.argocd`*
 
 ### 1. Start Minikube & Enable Addons
-Because we are running multiple databases, Vault, and three application environments, Minikube needs sufficient resources to prevent timeout errors
+Because we are running multiple databases, Vault, Prometheus, and three application environments, Minikube needs sufficient resources to prevent timeout errors.
+
+**Windows & Linux:**
 ```bash
 minikube start --cpus=8 --memory=16384
 minikube addons enable ingress
 ```
 
+> [!IMPORTANT]
+> Find your Minikube IP by running `minikube ip`. If your IP is NOT `192.168.59.101`, you **must** update the `host` value in `environments/dev/values.yaml`, `environments/staging/values.yaml`, and `environments/prod/values.yaml` to match your IP (e.g., `dev.YOUR_IP.nip.io`).
+
 ### 2. Push Code to Git
 ArgoCD reads directly from the Git repository, not your local files. Ensure your repository is up to date:
+
+**Windows & Linux:**
 ```bash
 git add .
 git commit -m "Initialize GitOps Galaxy"
 git push origin main
 ```
 
-### 3. Initialize ArgoCD & Provide Git Access
-Run the setup script to install ArgoCD:
+### 3. Initialize ArgoCD
+Run the setup script to install ArgoCD and its Image Updater.
+
+**Linux / macOS:**
 ```bash
 ./argocd/install.sh
 ```
+
+**Windows (PowerShell):**
+```powershell
+.\argocd\install.ps1
+```
+
 Next, give ArgoCD the credentials to read your Gitea repository (Replace `YOUR_USERNAME` and `YOUR_TOKEN`):
+
+**Windows & Linux:**
 ```bash
 kubectl create secret generic gitea-repo-creds -n argocd --from-literal=url=https://gitea.kood.tech/kenetjets/gitops-galaxy.git --from-literal=username=YOUR_USERNAME --from-literal=password=YOUR_TOKEN --from-literal=project=gitops-galaxy --from-literal=type=git
 kubectl label secret gitea-repo-creds -n argocd argocd.argoproj.io/secret-type=repository
 ```
 
 ### 4. Deploy Vault & External Secrets
-Run the setup script to install HashiCorp Vault and the External Secrets Operator. This will also inject the dummy database password into Vault:
+Run the setup script to install HashiCorp Vault and the External Secrets Operator. This will also inject the dummy database password into Vault securely.
+
+**Linux / macOS:**
 ```bash
 ./vault/setup-vault.sh
 ```
 
-### 5. Deploy the Database
+**Windows (PowerShell):**
+```powershell
+.\vault\setup-vault.ps1
+```
+
+### 5. Install Prometheus (Metrics)
+Our application relies on Prometheus to gather live CPU and memory metrics for the dashboard. Install the full stack into the `monitoring` namespace:
+
+**Windows & Linux:**
+```bash
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+helm install prometheus prometheus-community/kube-prometheus-stack -n monitoring --create-namespace
+```
+
+### 6. Deploy the Database
 Apply the ArgoCD App to deploy PostgreSQL using the Bitnami Helm chart:
+
+**Windows & Linux:**
 ```bash
 kubectl apply -f argocd/apps/database.yaml
 ```
 
-### 6. Deploy the Application Environments
+### 7. Deploy the Application Environments
 Apply the ArgoCD AppProject and Applications for Dev, Staging, and Production. ArgoCD will instantly detect them and begin pulling the Helm charts from Git!
+
+**Windows & Linux:**
 ```bash
 kubectl apply -f argocd/project.yaml
 kubectl apply -f argocd/apps/galaxy-dev-app.yaml

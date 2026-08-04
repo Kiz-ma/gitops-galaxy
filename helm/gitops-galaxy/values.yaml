@@ -40,7 +40,8 @@ backend:
 ingress:
   enabled: true
   className: "nginx"
-  annotations: {}
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
   hosts:
     - host: cluster-chronicles.local
       paths:
@@ -49,7 +50,7 @@ ingress:
           backend:
             serviceName: frontend
             servicePort: 80
-        - path: /api
+        - path: /api(/|$)(.*)
           pathType: Prefix
           backend:
             serviceName: backend

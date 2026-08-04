@@ -88,12 +88,13 @@ def get_status(request: Request):
         cached_response["responding_web_server"] = responding_web_server
         return cached_response
 
-    pod_info_query = 'kube_pod_info{namespace="app"}'
-    cpu_query = 'sum by(pod)(rate(container_cpu_usage_seconds_total{namespace="app"}[1m])) * 100'
-    mem_used_query = 'sum by(pod)(container_memory_working_set_bytes{namespace="app"})'
-    mem_limit_query = 'sum by(pod)(kube_pod_container_resource_limits{resource="memory", namespace="app"})'
-    uptime_query = 'time() - kube_pod_start_time{namespace="app"}'
-    restarts_query = 'sum by(pod)(kube_pod_container_status_restarts_total{namespace="app"})'
+    namespace = os.environ.get("POD_NAMESPACE", "dev")
+    pod_info_query = f'kube_pod_info{{namespace="{namespace}"}}'
+    cpu_query = f'sum by(pod)(rate(container_cpu_usage_seconds_total{{namespace="{namespace}"}}[1m])) * 100'
+    mem_used_query = f'sum by(pod)(container_memory_working_set_bytes{{namespace="{namespace}"}})'
+    mem_limit_query = f'sum by(pod)(kube_pod_container_resource_limits{{resource="memory", namespace="{namespace}"}})'
+    uptime_query = f'time() - kube_pod_start_time{{namespace="{namespace}"}}'
+    restarts_query = f'sum by(pod)(kube_pod_container_status_restarts_total{{namespace="{namespace}"}})'
 
     pod_info_data = query_prometheus(pod_info_query, 'pod', return_labels=True)
     cpu_data = query_prometheus(cpu_query, 'pod')
