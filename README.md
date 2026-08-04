@@ -112,7 +112,8 @@ To access the internal UI dashboards for the infrastructure tools, use `kubectl 
 kubectl port-forward svc/argocd-server -n argocd 8080:443
 # Access at: https://localhost:8080
 # Default Username: admin
-# Get Password: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+# Get Password (Linux/macOS): kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+# Get Password (PowerShell): [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}")))
 ```
 
 **Grafana Dashboard:**
@@ -120,7 +121,8 @@ kubectl port-forward svc/argocd-server -n argocd 8080:443
 kubectl port-forward svc/prometheus-grafana -n monitoring 3000:80
 # Access at: http://localhost:3000
 # Default Username: admin
-# Get Password: kubectl get secret --namespace monitoring prometheus-grafana -o jsonpath="{.data.admin-password}" | base64 -d
+# Get Password (Linux/macOS): kubectl get secret --namespace monitoring prometheus-grafana -o jsonpath="{.data.admin-password}" | base64 -d
+# Get Password (PowerShell): [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret --namespace monitoring prometheus-grafana -o jsonpath="{.data.admin-password}")))
 ```
 
 **Prometheus UI:**
