@@ -27,7 +27,7 @@ backend:
 
 ingress:
   hosts:
-    - host: dev.cluster-chronicles.local
+    - host: dev.192.168.59.101.nip.io
       paths:
         - path: /
           pathType: Prefix
