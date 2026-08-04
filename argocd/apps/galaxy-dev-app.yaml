@@ -4,9 +4,9 @@ metadata:
   name: galaxy-dev
   namespace: argocd
   annotations:
-    argocd-image-updater.argoproj.io/image-list: mybackend=gitea.kood.tech/kenetjets/backend
-    argocd-image-updater.argoproj.io/mybackend.update-strategy: semver
-    argocd-image-updater.argoproj.io/mybackend.allow-tags: regexp:^v1\.0\.[0-9]+$
+    argocd-image-updater.argoproj.io/image-list: backend=kenetjets/backend
+    argocd-image-updater.argoproj.io/backend.update-strategy: semver
+    argocd-image-updater.argoproj.io/backend.allow-tags: regexp:^1\.24\.[0-9]+$
     argocd-image-updater.argoproj.io/write-back-method: git
 spec:
   project: gitops-galaxy

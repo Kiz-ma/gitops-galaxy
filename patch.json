@@ -1,1 +1,0 @@
-{"data":{"registries.conf":"registries:\n  - api_url: https://registry.hub.docker.com\n    name: DockerHub\n    ping: true\n"}}
