@@ -133,6 +133,8 @@ kubectl port-forward svc/prometheus-kube-prometheus-prometheus -n monitoring 909
 ```bash
 kubectl port-forward svc/vault -n vault 8200:8200
 # Access at: http://localhost:8200
+# Authentication Method: Token
+# Token: root
 ```
 
 ## Usage Guide
