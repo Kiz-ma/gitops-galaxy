@@ -13,7 +13,7 @@ frontend:
 backend:
   replicas: 1
   image:
-    tag: "broken-shit-replacewith-latest"
+    tag: "latest"
   resources:
     requests:
       cpu: 100m
