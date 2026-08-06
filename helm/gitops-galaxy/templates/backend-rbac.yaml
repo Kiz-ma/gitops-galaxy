@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: backend-TEST
+  name: backend-test
   labels:
     {{- include "gitops-galaxy.labels" . | nindent 4 }}
 ---
