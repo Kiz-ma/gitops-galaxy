@@ -11,7 +11,7 @@ frontend:
     enabled: false
 
 backend:
-  replicas: 1
+  replicas: 2
   image:
     tag: "reviewer-test-v2"
   resources:
