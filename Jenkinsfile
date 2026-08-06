@@ -54,9 +54,9 @@ pipeline {
                     
                     echo "Syncing and waiting for ArgoCD Dev App..."
                     sh """
-                    kubectl config set-context --current --namespace=argocd
-                    argocd app sync galaxy-dev --core
-                    argocd app wait galaxy-dev --health --timeout 300 --core
+                    argocd login argocd-server.argocd.svc.cluster.local:80 --username admin --password QhrGbk3yxuhgOrvW --plaintext
+                    argocd app sync galaxy-dev
+                    argocd app wait galaxy-dev --health --timeout 300
                     """
                 }
             }
@@ -83,9 +83,8 @@ pipeline {
 
                     sh "kubectl apply -f argocd/apps/galaxy-staging-app.yaml"
                     sh """
-                    kubectl config set-context --current --namespace=argocd
-                    argocd app sync galaxy-staging --core
-                    argocd app wait galaxy-staging --health --timeout 300 --core
+                    argocd app sync galaxy-staging
+                    argocd app wait galaxy-staging --health --timeout 300
                     """
                 }
             }
@@ -105,9 +104,8 @@ pipeline {
 
                     sh "kubectl apply -f argocd/apps/galaxy-prod-app.yaml"
                     sh """
-                    kubectl config set-context --current --namespace=argocd
-                    argocd app sync galaxy-prod --core
-                    argocd app wait galaxy-prod --health --timeout 300 --core
+                    argocd app sync galaxy-prod
+                    argocd app wait galaxy-prod --health --timeout 300
                     """
                 }
             }
@@ -129,10 +127,9 @@ pipeline {
                 """
                 // Rollback ArgoCD applications
                 sh """
-                kubectl config set-context --current --namespace=argocd
-                argocd app sync galaxy-dev --core
-                argocd app sync galaxy-staging --core
-                argocd app sync galaxy-prod --core
+                argocd app sync galaxy-dev
+                argocd app sync galaxy-staging
+                argocd app sync galaxy-prod
                 """
             }
         }
