@@ -1,8 +1,0 @@
-helm:
-  parameters:
-  - name: backend.image.repository
-    value: nginx
-    forcestring: true
-  - name: backend.image.tag
-    value: 1.24.0
-    forcestring: true
