@@ -53,8 +53,8 @@ pipeline {
                     sh "kubectl apply -f argocd/apps/galaxy-dev-app.yaml"
                     
                     echo "Syncing and waiting for ArgoCD Dev App..."
-                    sh "argocd app sync galaxy-dev"
-                    sh "argocd app wait galaxy-dev --health --timeout 300"
+                    sh "argocd app sync galaxy-dev --core"
+                    sh "argocd app wait galaxy-dev --health --timeout 300 --core"
                 }
             }
         }
@@ -79,8 +79,8 @@ pipeline {
                     """
 
                     sh "kubectl apply -f argocd/apps/galaxy-staging-app.yaml"
-                    sh "argocd app sync galaxy-staging"
-                    sh "argocd app wait galaxy-staging --health --timeout 300"
+                    sh "argocd app sync galaxy-staging --core"
+                    sh "argocd app wait galaxy-staging --health --timeout 300 --core"
                 }
             }
         }
@@ -98,8 +98,8 @@ pipeline {
                     """
 
                     sh "kubectl apply -f argocd/apps/galaxy-prod-app.yaml"
-                    sh "argocd app sync galaxy-prod"
-                    sh "argocd app wait galaxy-prod --health --timeout 300"
+                    sh "argocd app sync galaxy-prod --core"
+                    sh "argocd app wait galaxy-prod --health --timeout 300 --core"
                 }
             }
         }
@@ -120,9 +120,9 @@ pipeline {
                 """
                 // Rollback ArgoCD applications
                 sh """
-                argocd app sync galaxy-dev
-                argocd app sync galaxy-staging
-                argocd app sync galaxy-prod
+                argocd app sync galaxy-dev --core
+                argocd app sync galaxy-staging --core
+                argocd app sync galaxy-prod --core
                 """
             }
         }
