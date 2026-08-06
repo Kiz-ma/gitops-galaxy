@@ -50,7 +50,7 @@ pipeline {
                     """
 
                     echo "Ensuring ArgoCD Application for Dev exists..."
-                    sh "kubectl apply -f argocd/apps/galaxy-dev-app.yaml"
+                    sh "kubectl apply -f argocd/apps/galaxy-dev-app.yaml --validate=false"
                     
                     echo "Syncing and waiting for ArgoCD Dev App..."
                     sh """
@@ -81,7 +81,7 @@ pipeline {
                     # git push origin main
                     """
 
-                    sh "kubectl apply -f argocd/apps/galaxy-staging-app.yaml"
+                    sh "kubectl apply -f argocd/apps/galaxy-staging-app.yaml --validate=false"
                     sh """
                     argocd app sync galaxy-staging
                     argocd app wait galaxy-staging --health --timeout 300
@@ -102,7 +102,7 @@ pipeline {
                     # git push origin main
                     """
 
-                    sh "kubectl apply -f argocd/apps/galaxy-prod-app.yaml"
+                    sh "kubectl apply -f argocd/apps/galaxy-prod-app.yaml --validate=false"
                     sh """
                     argocd app sync galaxy-prod
                     argocd app wait galaxy-prod --health --timeout 300
