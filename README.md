@@ -116,6 +116,15 @@ kubectl port-forward svc/argocd-server -n argocd 8080:443
 # Get Password (PowerShell): [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}")))
 ```
 
+**Jenkins UI:**
+```bash
+kubectl port-forward svc/jenkins -n cicd 8081:8080
+# Access at: http://localhost:8081
+# Default Username: admin
+# Get Initial Password (Linux/macOS): kubectl exec -n cicd jenkins-0 -- cat /var/jenkins_home/secrets/initialAdminPassword
+# Get Initial Password (PowerShell): kubectl exec -n cicd jenkins-0 -- cat /var/jenkins_home/secrets/initialAdminPassword
+```
+
 **Grafana Dashboard:**
 ```bash
 kubectl port-forward svc/prometheus-grafana -n monitoring 3000:80
