@@ -53,8 +53,11 @@ pipeline {
                     sh "kubectl apply -f argocd/apps/galaxy-dev-app.yaml"
                     
                     echo "Syncing and waiting for ArgoCD Dev App..."
-                    sh "argocd app sync galaxy-dev --core --namespace argocd"
-                    sh "argocd app wait galaxy-dev --health --timeout 300 --core --namespace argocd"
+                    sh """
+                    kubectl config set-context --current --namespace=argocd
+                    argocd app sync galaxy-dev --core
+                    argocd app wait galaxy-dev --health --timeout 300 --core
+                    """
                 }
             }
         }
@@ -79,8 +82,11 @@ pipeline {
                     """
 
                     sh "kubectl apply -f argocd/apps/galaxy-staging-app.yaml"
-                    sh "argocd app sync galaxy-staging --core --namespace argocd"
-                    sh "argocd app wait galaxy-staging --health --timeout 300 --core --namespace argocd"
+                    sh """
+                    kubectl config set-context --current --namespace=argocd
+                    argocd app sync galaxy-staging --core
+                    argocd app wait galaxy-staging --health --timeout 300 --core
+                    """
                 }
             }
         }
@@ -98,8 +104,11 @@ pipeline {
                     """
 
                     sh "kubectl apply -f argocd/apps/galaxy-prod-app.yaml"
-                    sh "argocd app sync galaxy-prod --core --namespace argocd"
-                    sh "argocd app wait galaxy-prod --health --timeout 300 --core --namespace argocd"
+                    sh """
+                    kubectl config set-context --current --namespace=argocd
+                    argocd app sync galaxy-prod --core
+                    argocd app wait galaxy-prod --health --timeout 300 --core
+                    """
                 }
             }
         }
@@ -120,9 +129,10 @@ pipeline {
                 """
                 // Rollback ArgoCD applications
                 sh """
-                argocd app sync galaxy-dev --core --namespace argocd
-                argocd app sync galaxy-staging --core --namespace argocd
-                argocd app sync galaxy-prod --core --namespace argocd
+                kubectl config set-context --current --namespace=argocd
+                argocd app sync galaxy-dev --core
+                argocd app sync galaxy-staging --core
+                argocd app sync galaxy-prod --core
                 """
             }
         }
