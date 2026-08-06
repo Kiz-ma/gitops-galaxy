@@ -46,7 +46,7 @@ pipeline {
                     git config user.email "jenkins@kood.tech"
                     git add environments/dev/values.yaml
                     git commit -m "Update Dev images to ${TAG}"
-                    # git push origin main
+                    git push https://kenetjets:033af4941dcb71e40f80f2cd6df13c4897ee4017@gitea.kood.tech/kenetjets/gitops-galaxy.git HEAD:main
                     """
 
                     echo "Syncing and waiting for ArgoCD Dev App..."
@@ -75,7 +75,7 @@ pipeline {
                     sed -i 's/tag: .*/tag: ${TAG}/g' environments/staging/values.yaml
                     git add environments/staging/values.yaml
                     git commit -m "Promote Staging images to ${TAG}"
-                    # git push origin main
+                    git push https://kenetjets:033af4941dcb71e40f80f2cd6df13c4897ee4017@gitea.kood.tech/kenetjets/gitops-galaxy.git HEAD:main
                     """
 
                     sh """
@@ -95,7 +95,7 @@ pipeline {
                     sed -i 's/tag: .*/tag: ${TAG}/g' environments/prod/values.yaml
                     git add environments/prod/values.yaml
                     git commit -m "Promote Prod images to ${TAG}"
-                    # git push origin main
+                    git push https://kenetjets:033af4941dcb71e40f80f2cd6df13c4897ee4017@gitea.kood.tech/kenetjets/gitops-galaxy.git HEAD:main
                     """
 
                     sh """
@@ -118,7 +118,7 @@ pipeline {
                 sh """
                 git revert --no-commit HEAD
                 git commit -m "Rollback deployment ${TAG}"
-                # git push origin main
+                git push https://kenetjets:033af4941dcb71e40f80f2cd6df13c4897ee4017@gitea.kood.tech/kenetjets/gitops-galaxy.git HEAD:main
                 """
                 // Rollback ArgoCD applications
                 sh """
