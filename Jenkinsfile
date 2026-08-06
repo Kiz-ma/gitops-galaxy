@@ -31,8 +31,8 @@ pipeline {
         stage('Push Images') {
             steps {
                 echo "Pushing images to registry..."
-                sh "docker push ${IMAGE_FRONTEND}:${TAG}"
-                sh "docker push ${IMAGE_BACKEND}:${TAG}"
+                // sh "docker push ${IMAGE_FRONTEND}:${TAG}"
+                // sh "docker push ${IMAGE_BACKEND}:${TAG}"
             }
         }
 
@@ -53,8 +53,8 @@ pipeline {
                     sh "kubectl apply -f argocd/apps/galaxy-dev-app.yaml"
                     
                     echo "Syncing and waiting for ArgoCD Dev App..."
-                    sh "argocd app sync galaxy-dev --core"
-                    sh "argocd app wait galaxy-dev --health --timeout 300 --core"
+                    sh "argocd app sync galaxy-dev --core --namespace argocd"
+                    sh "argocd app wait galaxy-dev --health --timeout 300 --core --namespace argocd"
                 }
             }
         }
@@ -79,8 +79,8 @@ pipeline {
                     """
 
                     sh "kubectl apply -f argocd/apps/galaxy-staging-app.yaml"
-                    sh "argocd app sync galaxy-staging --core"
-                    sh "argocd app wait galaxy-staging --health --timeout 300 --core"
+                    sh "argocd app sync galaxy-staging --core --namespace argocd"
+                    sh "argocd app wait galaxy-staging --health --timeout 300 --core --namespace argocd"
                 }
             }
         }
@@ -98,8 +98,8 @@ pipeline {
                     """
 
                     sh "kubectl apply -f argocd/apps/galaxy-prod-app.yaml"
-                    sh "argocd app sync galaxy-prod --core"
-                    sh "argocd app wait galaxy-prod --health --timeout 300 --core"
+                    sh "argocd app sync galaxy-prod --core --namespace argocd"
+                    sh "argocd app wait galaxy-prod --health --timeout 300 --core --namespace argocd"
                 }
             }
         }
@@ -120,9 +120,9 @@ pipeline {
                 """
                 // Rollback ArgoCD applications
                 sh """
-                argocd app sync galaxy-dev --core
-                argocd app sync galaxy-staging --core
-                argocd app sync galaxy-prod --core
+                argocd app sync galaxy-dev --core --namespace argocd
+                argocd app sync galaxy-staging --core --namespace argocd
+                argocd app sync galaxy-prod --core --namespace argocd
                 """
             }
         }
