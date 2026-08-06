@@ -35,7 +35,7 @@ ingress:
             serviceName: frontend
             servicePort: 80
         - path: /api(/|$)(.*)
-          pathType: Prefix
+          pathType: ImplementationSpecific
           backend:
             serviceName: backend
             servicePort: 8000
