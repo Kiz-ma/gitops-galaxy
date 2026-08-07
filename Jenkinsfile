@@ -52,7 +52,6 @@ pipeline {
                     echo "Syncing and waiting for ArgoCD Dev App..."
                     sh """
                     argocd login argocd-server.argocd.svc.cluster.local:80 --username admin --password QhrGbk3yxuhgOrvW --plaintext
-                    argocd app sync galaxy-dev
                     argocd app wait galaxy-dev --health --timeout 300
                     """
                 }
@@ -79,7 +78,6 @@ pipeline {
                     """
 
                     sh """
-                    argocd app sync galaxy-staging
                     argocd app wait galaxy-staging --health --timeout 300
                     """
                 }
@@ -99,7 +97,6 @@ pipeline {
                     """
 
                     sh """
-                    argocd app sync galaxy-prod
                     argocd app wait galaxy-prod --health --timeout 300
                     """
                 }
@@ -120,11 +117,11 @@ pipeline {
                 git commit -m "Rollback deployment ${TAG}"
                 git push https://kenetjets:033af4941dcb71e40f80f2cd6df13c4897ee4017@gitea.kood.tech/kenetjets/gitops-galaxy.git HEAD:main
                 """
-                // Rollback ArgoCD applications
+                // Rollback ArgoCD applications (let AutoSync handle it, but wait for it)
                 sh """
-                argocd app sync galaxy-dev
-                argocd app sync galaxy-staging
-                argocd app sync galaxy-prod
+                argocd app wait galaxy-dev --health --timeout 300
+                argocd app wait galaxy-staging --health --timeout 300
+                argocd app wait galaxy-prod --health --timeout 300
                 """
             }
         }
