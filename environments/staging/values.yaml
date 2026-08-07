@@ -36,3 +36,6 @@ ingress:
           backend:
             serviceName: backend
             servicePort: 8000
+backend:
+  image:
+    tag: "latest"
