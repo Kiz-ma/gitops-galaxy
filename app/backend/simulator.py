@@ -158,8 +158,7 @@ def simulate(scenario: str, action: str = "start"):
                             mount_path="/host")])
                 job = client.V1Job(
                     metadata=client.V1ObjectMeta(
-                        name=f"sim-disk-cleanup-{
-                            random_string()}"),
+                        name=f"sim-disk-cleanup-{random_string()}"),
                     spec=client.V1JobSpec(
                         template=client.V1PodTemplateSpec(
                             spec=client.V1PodSpec(
