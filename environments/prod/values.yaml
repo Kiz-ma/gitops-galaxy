@@ -38,4 +38,4 @@ ingress:
             servicePort: 8000
 backend:
   image:
-    tag: "latest"
+    tag: 1.0.17
