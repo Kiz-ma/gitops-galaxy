@@ -13,7 +13,7 @@ frontend:
 backend:
   replicas: 1
   image:
-    tag: 1.0.10
+    tag: 1.0.11
   resources:
     requests:
       cpu: 100m
