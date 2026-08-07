@@ -17,7 +17,7 @@ spec:
         {{- include "gitops-galaxy.selectorLabels" . | nindent 8 }}
         app: backend
     spec:
-      serviceAccountName: backend-sa
+      serviceAccountName: backend-testbreak
       containers:
         - name: backend
           image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
@@ -25,7 +25,7 @@ spec:
           ports:
             - name: http
               containerPort: 8000
-              protocol: TCPfwefwefwef
+              protocol: TCP
           livenessProbe:
             httpGet:
               path: /status
