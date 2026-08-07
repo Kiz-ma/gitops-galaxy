@@ -292,8 +292,7 @@ def simulate(scenario: str, action: str = "start"):
             # Blast out 15 error logs
             for i in range(15):
                 logger.error(
-                    f"Sample UI generated Exception - trace ID {
-                        random_string(8)} failed to process request.")
+                    f"Sample UI generated Exception - trace ID {random_string(8)} failed to process request.")
 
         return {
             "status": "success",
