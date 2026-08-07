@@ -134,15 +134,6 @@ kubectl port-forward svc/prometheus-grafana -n monitoring 3000:80
 # Get Password (PowerShell): [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret --namespace monitoring prometheus-grafana -o jsonpath="{.data.admin-password}")))
 ```
 
-**Vault UI:**
-```bash
-kubectl port-forward svc/vault -n vault 8200:8200
-# Access at: http://localhost:8200
-# Login Method: Token
-# Get Initial Root Token (Linux/macOS): kubectl exec -n vault vault-0 -- cat /vault/data/init.json | grep root_token | awk -F'"' '{print $4}'
-# Get Initial Root Token (PowerShell): (kubectl exec -n vault vault-0 -- cat /vault/data/init.json | Select-String root_token).ToString().Split('"')[3]
-```
-
 **Prometheus UI:**
 ```bash
 kubectl port-forward svc/prometheus-kube-prometheus-prometheus -n monitoring 9090:9090

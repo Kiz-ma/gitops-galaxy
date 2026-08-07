@@ -11,7 +11,7 @@ frontend:
     enabled: false
 
 backend:
-  replicas: 1
+  replicas: 2
   image:
     tag: 1.0.17
   resources:
