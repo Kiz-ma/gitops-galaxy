@@ -1,6 +1,6 @@
 frontend:
   image:
-    repository: frontend
+    repository: kenetjets/frontend
     tag: latest
     pullPolicy: IfNotPresent
   replicas: 2
@@ -22,7 +22,7 @@ frontend:
 
 backend:
   image:
-    repository: backend
+    repository: kenetjets/backend
     tag: latest
     pullPolicy: IfNotPresent
   replicas: 1
